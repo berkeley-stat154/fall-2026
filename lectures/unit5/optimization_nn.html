@@ -197,8 +197,7 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#he-initialization-and-vanishing-gradients" id="toc-he-initialization-and-vanishing-gradients" class="nav-link active" data-scroll-target="#he-initialization-and-vanishing-gradients">He initialization and vanishing gradients</a></li>
-  <li><a href="#adam-and-momentum" id="toc-adam-and-momentum" class="nav-link" data-scroll-target="#adam-and-momentum">Adam and momentum</a></li>
+  <li><a href="#adam-and-momentum" id="toc-adam-and-momentum" class="nav-link active" data-scroll-target="#adam-and-momentum">Adam and momentum</a></li>
   </ul>
 </nav>
     </div>
@@ -233,30 +232,64 @@ window.Quarto = {
 <ul>
 <li><a href="optimization_widgets/fig6_4_gabor_landscape.html" target="_blank">Complex landscapes</a></li>
 </ul>
-<section id="he-initialization-and-vanishing-gradients" class="level1">
-<h1>He initialization and vanishing gradients</h1>
-<p>These are short lecture notes for <span class="citation" data-cites="prince:2023:understanding">Prince (<a href="#ref-prince:2023:understanding" role="doc-biblioref">2023</a>)</span> section 7.5.</p>
-<p>For two layers in a MLP with RELU nonlinearity <span class="math inline">\(\phi\)</span>, the map between adjacent preactivations <span class="math inline">\(f^{t}\)</span> and <span class="math inline">\(f^{t + 1}\)</span>, with dimensions <span class="math inline">\(N\)</span> and <span class="math inline">\(M\)</span> respectively, takes the form <span class="math display">\[
-f^{t + 1}= \boldsymbol{\beta}+ \boldsymbol{A}\phi(f^{t}).
-\]</span> Let’s suppose for the sake of an example that <span class="math inline">\(f^{t}\)</span> is multivariate normal, with mean <span class="math inline">\(\boldsymbol{0}\)</span> and covariance <span class="math inline">\(s^2 I_{N \times N}\)</span>, that <span class="math inline">\(\boldsymbol{\beta}= \boldsymbol{0}\)</span> and <span class="math inline">\(\boldsymbol{A}\)</span> are all IID normals with mean zero and variance <span class="math inline">\(\sigma^2\)</span>. We can then ask what the variance of <span class="math inline">\(f^{t + 1}\)</span> is. First, note that because <span class="math inline">\(\boldsymbol{A}\)</span> and <span class="math inline">\(f^{t}\)</span> are independent, <span class="math display">\[
-\mathbb{E}_{\vphantom{}}\left[f^{t + 1}\right] = \mathbb{E}_{\vphantom{}}\left[\boldsymbol{A}\right] \mathbb{E}_{\vphantom{}}\left[\phi(f^{t})\right] = \boldsymbol{0}.
-\]</span> So the variance of the <span class="math inline">\(m\)</span>–th entry of <span class="math inline">\(f^{t + 1}\)</span> is <span class="math inline">\(\mathrm{Var}_{\,}\left({f^{t + 1}}_m\right) = \mathbb{E}_{\vphantom{}}\left[{f^{t + 1}_m}^2\right]\)</span>. Again, since <span class="math inline">\(\boldsymbol{A}\)</span>, and <span class="math inline">\(f^{t}\)</span> are independent, <span class="math display">\[
+<!--
+\newcommand\ft{f^{t}}
+\newcommand\ftt{f^{t + 1}}
+\newcommand\vt{\vv^{t}}
+\newcommand\vtt{\vv^{t + 1}}
+
+These are short lecture notes for @prince:2023:understanding section 7.5.
+
+For two layers in a MLP with RELU nonlinearity $\phi$, the map between
+adjacent preactivations $\ft$ and $\ftt$, with dimensions $N$ and $M$ respectively,
+takes the form
+$$
+\ftt = \betav + \A \phi(\ft).
+$$
+Let's suppose for the sake of an example
+that $\ft$ is multivariate normal, with mean $\zerov$ and
+covariance $s^2 I_{N \times N}$,
+that $\betav = \zerov$ and $\A$ are all IID normals with mean zero
+and variance $\sigma^2$.  We can then ask what the variance of $\ftt$ is.  First,
+note that because $\A$ and $\ft$ are independent,
+$$
+\expect{\ftt} = \expect{\A} \expect{\phi(\ft)} = \zerov.
+$$
+So the variance of the $m$--th entry of $\ftt$ is $\var{{\ftt}_m} = \expect{{\ftt_m}^2}$.  Again,
+since $\A$, and $\ft$ are independent,
+$$
 \begin{aligned}
-\mathbb{E}_{\vphantom{}}\left[{f^{t + 1}_m}^2\right] ={}&amp; \mathbb{E}_{\vphantom{}}\left[\left(\sum_{n=1}^N \boldsymbol{A}_{mn} \phi_m(f^{t}) \right)^2\right]
-={}&amp;
-\sum_{n=1}^N \mathbb{E}_{\vphantom{}}\left[\boldsymbol{A}_{mn}^2\right] \mathbb{E}_{\vphantom{}}\left[\phi_m(f^{t})^2\right]
-\\={}&amp;
-\sigma^2 \sum_{n=1}^N \mathbb{E}_{\vphantom{}}\left[\phi_m(f^{t})^2\right].
+\expect{{\ftt_m}^2} ={}& \expect{\left(\sum_{n=1}^N \A_{mn} \phi_m(\ft) \right)^2}
+={}&
+\sum_{n=1}^N \expect{\A_{mn}^2} \expect{\phi_m(\ft)^2}
+\\={}&
+\sigma^2 \sum_{n=1}^N \expect{\phi_m(\ft)^2}.
 \end{aligned}
-\]</span> Since each element of <span class="math inline">\(f^{t}\)</span> is equally likely to be positive or negative, <span class="math inline">\(\mathbb{E}_{\vphantom{}}\left[\phi_m(f^{t})^2\right] = \frac{1}{2} \mathbb{E}_{\vphantom{}}\left[{f^{t}}^2\right] = \frac{1}{2} s^2\)</span>, giving the final expression <span class="math display">\[
-\mathbb{E}_{\vphantom{}}\left[f^{t + 1}_m\right] = \frac{N \sigma^2}{2} s^2.
-\]</span> That is, the variance of each subsequent hidden layer increases by a factor of <span class="math inline">\(N \sigma^2\)</span>.</p>
-<p>Similarly, if we are doing reverse mode backprobagation and have computed <span class="math inline">\({\boldsymbol{v}^{t + 1}}^\intercal= \frac{d y}{d {f^{t + 1}}^\intercal}\)</span>, then <span class="math display">\[
-{\boldsymbol{v}^{t}}^\intercal:= \frac{d y}{d {f^{t}}^\intercal} = \frac{d y}{d {f^{t + 1}}^\intercal} \frac{d f^{t + 1}}{d {f^{t}}^\intercal}
-= {\boldsymbol{v}^{t + 1}}^\intercal\boldsymbol{A}\frac{d \phi(f^{t})}{d {f^{t}}^\intercal}.
-\]</span> The diagonal entries of <span class="math inline">\(\frac{d \phi(f^{t})}{d {f^{t}}^\intercal}\)</span> are either one or zero, each with equal probability, according to whether the RELU is active. Assuming as above that <span class="math inline">\(\mathbb{E}_{\vphantom{}}\left[\boldsymbol{v}^{t + 1}\right] = \boldsymbol{0}\)</span> and <span class="math inline">\(\mathrm{Cov}_{\,}\left(\boldsymbol{v}^{t + 1}\right) = I_{M \times M} s^2\)</span>, we see that the variance of the <span class="math inline">\(n\)</span>–th entry of <span class="math inline">\(\boldsymbol{v}^{t}\)</span> is <span class="math inline">\(\frac{M \sigma^2}{2} s^2\)</span>. This backward pass version of the same formula is known as “exploding gradients”.</p>
-<p>This recommends selecting the intial parameters to be inversely proportional to the dimension of the hidden layer. Taking <span class="math inline">\(\sigma^2 \propto N / 2\)</span> is known as “He initialziation,” or “Kaiming” initialization to avoid pronunciation problems for English speakers.</p>
-</section>
+$$
+Since each element of $\ft$ is equally likely to be positive or negative,
+$\expect{\phi_m(\ft)^2} = \frac{1}{2} \expect{{\ft}^2} = \frac{1}{2} s^2$,
+giving the final expression
+$$
+\expect{\ftt_m} = \frac{N \sigma^2}{2} s^2.
+$$
+That is, the variance of each subsequent hidden layer increases by a factor of $N \sigma^2$.
+
+Similarly, if we are doing reverse mode backprobagation and have computed
+${\vtt}^\trans = \frac{d y}{d {\ftt}^\trans}$, then
+$$
+{\vt}^\trans := \frac{d y}{d {\ft}^\trans } = \frac{d y}{d {\ftt}^\trans} \frac{d \ftt}{d {\ft}^\trans}
+= {\vtt}^\trans \A \frac{d \phi(\ft)}{d {\ft}^\trans}.
+$$
+The diagonal entries of $\frac{d \phi(\ft)}{d {\ft}^\trans}$ are either one or zero, each
+with equal probability, according to whether the RELU is active.  Assuming
+as above that $\expect{\vtt} = \zerov$ and $\cov{\vtt} = I_{M \times M} s^2$, we see that
+the variance of the $n$--th entry of $\vt$ is $\frac{M \sigma^2}{2} s^2$.  This backward
+pass version of the same formula is known as "exploding gradients".
+
+This recommends selecting the intial parameters to be inversely proportional
+to the dimension of the hidden layer.  Taking $\sigma^2 \propto N / 2$ is known
+as "He initialziation," or "Kaiming" initialization to avoid pronunciation
+problems for English speakers. -->
 <section id="adam-and-momentum" class="level1">
 <h1>Adam and momentum</h1>
 <p>These are short lecture notes for <span class="citation" data-cites="prince:2023:understanding">Prince (<a href="#ref-prince:2023:understanding" role="doc-biblioref">2023</a>)</span> section 6.4.</p>
