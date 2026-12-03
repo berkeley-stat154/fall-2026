@@ -323,7 +323,7 @@ f^{t + 1}= \boldsymbol{\beta}+ \boldsymbol{A}\phi(f^{t}),
 <section id="d" class="level4">
 <h4 class="anchored" data-anchor-id="d">(d)</h4>
 <p>Show that each <span class="math inline">\(f^{t + 1}_m\)</span> is again symmetric about zero, so that the argument of (a)–(c) applies to the next layer when its weights are drawn independently. Suppose a network has <span class="math inline">\(K\)</span> hidden layers, all of width <span class="math inline">\(N\)</span>, each initialized this way. Write the variance of the pre–activations at layer <span class="math inline">\(K\)</span> in terms of the variance <span class="math inline">\(s^2\)</span> at the first layer: <span class="math display">\[
-\textrm{Ratio} := \frac{\mathrm{Var}_{\,}\left(f^{t + 1}_K\right)}{\mathrm{Var}_{\,}\left(f^{t + 1}_1\right)}.
+\textrm{Ratio} := \frac{\mathrm{Var}_{\,}\left(f^{K}_n\right)}{\mathrm{Var}_{\,}\left(f^{1}_m\right)}.
 \]</span> For <span class="math inline">\(N = 100\)</span> and <span class="math inline">\(K = 20\)</span>, roughly what is this ratio when <span class="math inline">\(\sigma^2 = 10^{-5}\)</span>, and when <span class="math inline">\(\sigma^2 = 10^{5}\)</span>? What value of <span class="math inline">\(\sigma^2\)</span> keeps the variance constant across layers?</p>
 </section>
 <section id="e" class="level4">
