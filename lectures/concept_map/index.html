@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAT 154 concept map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study aid: clear, dense, calm
+   IDEA a metro map: each unit is a coloured line, lectures are stations, homework problems are stops, the three key concepts are interchanges
+   PICTURE the full map, columns by unit, with directed links drawn as metro curves
+   COLOUR white ground, black ink, one line colour per unit (grey, blue, red, amber, green, magenta)
+   TYPE Figtree 800 for titles and stations, Figtree 400 for text
+   LAYOUT title and legend in one band, then the map full width (scrolls sideways on narrow screens); a detail card floats bottom-right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5b6470,#9aa3ad);--rule:light-dark(#e3e6ea,#262c34);--card:light-dark(#ffffff,#161b22);
+--u0:light-dark(#6b7280,#9aa3ad);--u1:light-dark(#0a5cff,#4d8bff);--u2:light-dark(#e6261f,#ff5a52);--u3:light-dark(#d99a00,#ffb400);--u4:light-dark(#00a05a,#20c27a);--u5:light-dark(#c2187a,#ef4fa6);--key:var(--ink)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:24px max(3vw,16px) 12px}
+h1{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.lede{margin:0 0 14px;max-width:72ch;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sw{width:22px;height:6px;border-radius:3px;display:inline-block}
+.shape{width:18px;height:12px;border-radius:4px;display:inline-block}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:14px}
+.ctrl input[type=search]{font:16px Figtree,system-ui,sans-serif;padding:8px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:15em;min-height:44px}
+.ctrl input[type=search]:focus-visible{outline:2px solid var(--u1);outline-offset:1px}
+.ctrl label{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.ctrl input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.scroll{overflow-x:auto;padding:0 max(3vw,16px) 40px}
+#map{display:block}
+#map text{font-family:Figtree,system-ui,sans-serif}
+.node{cursor:pointer}
+.node rect{transition:opacity .15s}
+.node:focus{outline:none}
+.node:focus-visible rect.box{stroke:var(--ink);stroke-width:3}
+.edge path.vis{fill:none;transition:opacity .15s,stroke-width .15s}
+.edge path.hit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke;cursor:help}
+.edge.key path.vis{opacity:.16}
+.edge.std path.vis{opacity:.5}
+.hidekeys .edge.key{display:none}
+.focus .node.dim{opacity:.18}
+.focus .edge path.vis{opacity:.05}
+.focus .edge.hot path.vis{opacity:1;stroke-width:2.6}
+.edge.over path.vis{opacity:1!important;stroke-width:3.4!important}
+.colhead{font-weight:800;font-size:15px}
+.hwhead{font-weight:600;font-size:13px;fill:var(--mute)}
+#tip{position:fixed;z-index:10;pointer-events:none;max-width:340px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgb(0 0 0/.15);display:none}
+#tip b{font-weight:800}
+#tip .arrow{color:var(--mute);padding:0 4px}
+#card{position:fixed;z-index:9;right:16px;bottom:16px;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgb(0 0 0/.18);display:none}
+#card h2{font-size:20px;line-height:1.15;margin:0 0 4px;font-weight:800;padding-right:36px}
+#card .meta{font-size:13px;color:var(--mute);margin:0 0 8px}
+#card .meta code{overflow-wrap:anywhere}
+#card h3{font-size:14px;margin:14px 0 4px;font-weight:800}
+#card ul{list-style:none;margin:0;padding:0}
+#card li{padding:6px 0;border-top:1px solid var(--rule);font-size:14px}
+#card li button{all:unset;cursor:pointer;font-weight:600;border-bottom:1.5px solid currentColor}
+#card li button:focus-visible{outline:2px solid var(--u1)}
+#card .why{display:block;color:var(--mute)}
+#close{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer;border-radius:8px}
+#close:focus-visible{outline:2px solid var(--u1)}
+@media(max-width:600px){#card{left:8px;right:8px;bottom:8px;width:auto}.ctrl input[type=search]{width:100%}}
+@media(prefers-reduced-motion:reduce){.node rect,.edge path.vis{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>STAT 154/254 concept map</h1>
+  <p class="lede">Lectures and homework problems by unit, linked to the course's three key ideas. Arrows point from a concept to the later material that uses it. Hover over a link to see why it is there; click a node to list everything it builds on and everything that builds on it.</p>
+  <div class="bar">
+    <div class="legend" id="legend"></div>
+    <div class="ctrl">
+      <input type="search" id="q" placeholder="Find a topic…" aria-label="Find a topic">
+      <label><input type="checkbox" id="keys" checked> Key-concept links</label>
+    </div>
+  </div>
+</header>
+<div class="scroll" id="wrap"><svg id="map" role="img" aria-label="Concept map of lectures and homework problems"></svg></div>
+<div id="tip" role="tooltip"></div>
+<aside id="card" aria-live="polite"><button id="close" aria-label="Close">×</button><div id="cardbody"></div></aside>
+<script src="data.js"></script>
+<script>
+{
+const D = window.CONCEPT_MAP;
+const svg = document.getElementById('map'), wrap = document.getElementById('wrap');
+const tip = document.getElementById('tip'), card = document.getElementById('card'), cardbody = document.getElementById('cardbody');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+const edges = D.edges.map(([from, to, why, undirected], i) => ({i, from, to, why, dir: !undirected}));
+const ucol = u => `var(--u${u})`;
+const KEYCOL = 'var(--key)';
+const ecol = e => byId[e.from].kind === 'key' ? KEYCOL : ucol(byId[e.from].unit);
+const inE = {}, outE = {};
+for (const e of edges) { (outE[e.from] ||= []).push(e); (inE[e.to] ||= []).push(e); }
+
+// Legend
+document.getElementById('legend').innerHTML =
+  D.units.map(u => `<span><i class="sw" style="background:${ucol(u.id)}"></i>${esc(u.name.replace(/^Unit (\d):.*/, 'Unit $1'))}</span>`).join('') +
+  `<span><i class="shape" style="background:var(--ink)"></i>Key concept</span>` +
+  `<span><i class="shape" style="background:var(--u1)"></i>Lecture</span>` +
+  `<span><i class="shape" style="border:2px solid var(--u1)"></i>HW problem</span>`;
+
+function wrapText(s, max) {
+  const out = []; let line = '';
+  for (const w of s.split(' ')) {
+    if ((line + ' ' + w).trim().length > max && line) { out.push(line); line = w; }
+    else line = (line + ' ' + w).trim();
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+let focusId = null, query = '';
+
+function layout() {
+  const W = Math.max(wrap.clientWidth - 2 * Math.max(16, innerWidth * .03), 1140);
+  const padX = 4, cols = D.units.length, colW = (W - 2 * padX) / cols, gut = 34;
+  const nodeW = colW - gut - 10, maxCh = Math.floor((nodeW - 18) / 6.7);
+  const P = {};
+  // Key concepts across the top
+  const keys = D.nodes.filter(n => n.kind === 'key');
+  const kw = Math.min(300, W / 3 - 40);
+  keys.forEach((n, i) => {
+    const lines = wrapText(n.label, Math.floor((kw - 24) / 8.6));
+    const h = 20 + lines.length * 20;
+    P[n.id] = {x: W * (i + .5) / 3 - kw / 2, y: 40, w: kw, h, lines};
+  });
+  const top = 40 + Math.max(...keys.map(n => P[n.id].h)) + 70;
+  const heads = []; let bottom = 0;
+  D.units.forEach((u, c) => {
+    const x0 = padX + c * colW;
+    let y = top + 14;
+    heads.push({x: x0 + gut, y: top, t: u.name.replace(/^Unit \d: /, `Unit ${u.id} · `), u: u.id});
+    const place = n => {
+      const lines = wrapText(n.label, maxCh);
+      const tag = n.ms ? '254 only' : n.optional ? 'optional' : '';
+      const h = 12 + lines.length * 16 + (tag ? 15 : 0);
+      P[n.id] = {x: x0 + gut, y, w: nodeW, h, lines, tag};
+      y += h + 8;
+    };
+    D.nodes.filter(n => n.unit === u.id && n.kind === 'lec').forEach(place);
+    y += 14; heads.push({x: x0 + gut, y: y - 4, t: u.hw, hw: true}); y += 6;
+    D.nodes.filter(n => n.unit === u.id && n.kind === 'hw').forEach(place);
+    bottom = Math.max(bottom, y);
+  });
+  for (const id in P) { const p = P[id]; p.cy = p.y + p.h / 2; }
+  return {W, H: bottom + 16, P, heads};
+}
+
+function path(e, P) {
+  const s = P[e.from], t = P[e.to], sn = byId[e.from], tn = byId[e.to];
+  const ex = t.x, ey = t.cy;
+  if (tn.kind === 'key') { // key-to-key: arc over the top of the row
+    const sx = s.x + s.w / 2 + (s.x < t.x ? 30 : -30), tx = t.x + t.w / 2 - 30;
+    return `M${sx},${s.y} C${sx},${s.y - 44} ${tx},${t.y - 44} ${tx},${t.y + 1}`;
+  }
+  if (sn.kind === 'key') {
+    const sx = s.x + s.w / 2, sy = s.y + s.h;
+    return `M${sx},${sy} C${sx},${sy + 140} ${ex - 70},${ey} ${ex - 1},${ey}`;
+  }
+  if (sn.kind !== 'key' && tn.kind !== 'key' && sn.unit === tn.unit) {
+    const b = 12 + Math.min(18, Math.abs(ey - s.cy) * .05);
+    return `M${s.x},${s.cy} C${s.x - b},${s.cy} ${ex - b},${ey} ${ex - 1},${ey}`;
+  }
+  const sx = s.x + s.w, sy = s.cy, dx = Math.max(36, (ex - sx) * .45);
+  return `M${sx},${sy} C${sx + dx},${sy} ${ex - dx},${ey} ${ex - 1},${ey}`;
+}
+
+function draw() {
+  const {W, H, P, heads} = layout();
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const cols = ['key', 0, 1, 2, 3, 4, 5];
+  const markers = cols.map(c => `<marker id="m-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" style="fill:${c === 'key' ? KEYCOL : ucol(c)}"/></marker>`).join('');
+  const eHtml = e => {
+    const sn = byId[e.from], cls = sn.kind === 'key' && byId[e.to].kind !== 'key' ? 'key' : 'std';
+    const m = e.dir ? `marker-end="url(#m-${sn.kind === 'key' ? 'key' : sn.unit})"` : '';
+    const d = path(e, P);
+    return `<g class="edge ${cls}" data-e="${e.i}"><path class="vis" d="${d}" style="stroke:${ecol(e)}" stroke-width="1.6" ${e.dir ? '' : 'stroke-dasharray="5 4"'} ${m}/><path class="hit" d="${d}"/></g>`;
+  };
+  const nHtml = n => {
+    const p = P[n.id], key = n.kind === 'key', lec = n.kind === 'lec';
+    const col = key ? KEYCOL : ucol(n.unit);
+    const fill = key ? 'var(--ink)' : lec ? col : 'var(--bg)';
+    const tcol = key ? 'var(--bg)' : lec ? (n.unit === 3 ? '#111418' : '#fff') : 'var(--ink)';
+    const fs = key ? 17 : 13, lh = key ? 20 : 16, fw = key || lec ? 800 : 400;
+    const ty = p.y + (key ? 10 : 6) + lh * .8 + 2;
+    const txt = p.lines.map((l, k) => `<tspan x="${p.x + (key ? p.w / 2 : 9)}" y="${ty + k * lh}">${esc(l)}</tspan>`).join('');
+    const tag = p.tag ? `<text x="${p.x + 9}" y="${p.y + p.h - 7}" font-size="11.5" font-weight="600" style="fill:${col}">${esc(p.tag)}</text>` : '';
+    return `<g class="node" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}">
+      <rect class="box" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${key ? 12 : 7}" style="fill:${fill};stroke:${col}" stroke-width="${lec || key ? 0 : 2}"/>
+      <text font-size="${fs}" font-weight="${fw}" style="fill:${tcol}" ${key ? 'text-anchor="middle"' : ''}>${txt}</text>${tag}</g>`;
+  };
+  const hHtml = h => h.hw
+    ? `<text class="hwhead" x="${h.x}" y="${h.y}">${esc(h.t)}</text>`
+    : `<rect x="${h.x}" y="${h.y - 16}" width="28" height="6" rx="3" style="fill:${ucol(h.u)}"/><text class="colhead" x="${h.x}" y="${h.y + 4}" style="fill:var(--ink)">${esc(h.t)}</text>`;
+  const order = [...edges].sort((a, b) => (byId[b.from].kind === 'key') - (byId[a.from].kind === 'key'));
+  svg.innerHTML = `<defs>${markers}</defs>${heads.map(hHtml).join('')}<g id="edges">${order.map(eHtml).join('')}</g><g id="nodes">${D.nodes.map(nHtml).join('')}</g>`;
+  applyFocus();
+}
+
+function neighbours(id) {
+  const s = new Set([id]);
+  for (const e of outE[id] || []) s.add(e.to);
+  for (const e of inE[id] || []) s.add(e.from);
+  return s;
+}
+
+function applyFocus(hoverId) {
+  const id = hoverId || focusId;
+  const q = query.trim().toLowerCase();
+  let keep = null, hotE = null;
+  if (id) { keep = neighbours(id); hotE = new Set([...(outE[id] || []), ...(inE[id] || [])].map(e => e.i)); }
+  else if (q) {
+    keep = new Set(D.nodes.filter(n => (n.label + ' ' + n.desc).toLowerCase().includes(q)).map(n => n.id));
+    hotE = new Set(edges.filter(e => keep.has(e.from) && keep.has(e.to)).map(e => e.i));
+  }
+  svg.classList.toggle('focus', !!keep);
+  for (const g of svg.querySelectorAll('.node')) g.classList.toggle('dim', !!keep && !keep.has(g.dataset.id));
+  for (const g of svg.querySelectorAll('.edge')) g.classList.toggle('hot', !!hotE && hotE.has(+g.dataset.e));
+}
+
+function unitName(n) { return n.kind === 'key' ? 'Key concept' : D.units[n.unit].name + (n.kind === 'hw' ? ' · ' + D.units[n.unit].hw : ' · Lecture'); }
+
+function showCard(id) {
+  const n = byId[id];
+  const item = (e, other) => `<li><button data-go="${other}">${esc(byId[other].label)}</button><span class="why">${esc(e.why)}</span></li>`;
+  const ins = (inE[id] || []), outs = (outE[id] || []);
+  cardbody.innerHTML = `<h2>${esc(n.label)}</h2>
+    <p class="meta">${esc(unitName(n))}${n.src ? ` · <code>${esc(n.src)}</code>` : ''}</p>
+    <p style="margin:0">${esc(n.desc)}</p>
+    ${ins.length ? `<h3>Builds on (${ins.length})</h3><ul>${ins.map(e => item(e, e.from)).join('')}</ul>` : ''}
+    ${outs.length ? `<h3>Used by (${outs.length})</h3><ul>${outs.map(e => item(e, e.to)).join('')}</ul>` : ''}`;
+  card.style.display = 'block';
+}
+
+function select(id) {
+  focusId = id;
+  if (id) showCard(id); else card.style.display = 'none';
+  applyFocus();
+}
+
+function moveTip(ev) {
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  const y = ev.clientY + 16 + tip.offsetHeight > innerHeight ? ev.clientY - tip.offsetHeight - 12 : ev.clientY + 16;
+  tip.style.left = Math.max(8, x) + 'px'; tip.style.top = y + 'px';
+}
+
+svg.addEventListener('mouseover', ev => {
+  const eg = ev.target.closest('.edge'), ng = ev.target.closest('.node');
+  if (eg) {
+    const e = edges[+eg.dataset.e];
+    eg.classList.add('over');
+    tip.innerHTML = `<b>${esc(byId[e.from].label)}</b><span class="arrow">${e.dir ? '→' : '↔'}</span><b>${esc(byId[e.to].label)}</b><br>${esc(e.why)}`;
+    tip.style.display = 'block'; moveTip(ev);
+  } else if (ng) {
+    const n = byId[ng.dataset.id];
+    tip.innerHTML = `<b>${esc(n.label)}</b><br>${esc(n.desc)}<br><span style="color:var(--mute)">Builds on ${(inE[n.id] || []).length} · used by ${(outE[n.id] || []).length}. Click for details.</span>`;
+    tip.style.display = 'block'; moveTip(ev);
+    applyFocus(n.id);
+  }
+});
+svg.addEventListener('mousemove', ev => { if (tip.style.display === 'block') moveTip(ev); });
+svg.addEventListener('mouseout', ev => {
+  const eg = ev.target.closest('.edge'), ng = ev.target.closest('.node');
+  if (eg && !eg.contains(ev.relatedTarget)) eg.classList.remove('over');
+  if ((eg && !eg.contains(ev.relatedTarget)) || (ng && !ng.contains(ev.relatedTarget))) { tip.style.display = 'none'; if (ng) applyFocus(); }
+});
+svg.addEventListener('click', ev => {
+  const ng = ev.target.closest('.node'), eg = ev.target.closest('.edge');
+  if (ng) select(ng.dataset.id === focusId ? null : ng.dataset.id);
+  else if (eg) select(edges[+eg.dataset.e].to);
+  else select(null);
+});
+svg.addEventListener('keydown', ev => {
+  const ng = ev.target.closest('.node');
+  if (ng && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); select(ng.dataset.id); }
+});
+cardbody.addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-go]');
+  if (!b) return;
+  select(b.dataset.go);
+  svg.querySelector(`.node[data-id="${b.dataset.go}"]`)?.scrollIntoView({block: 'center', inline: 'center', behavior: 'smooth'});
+});
+document.getElementById('close').addEventListener('click', () => select(null));
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') select(null); });
+document.getElementById('q').addEventListener('input', ev => { query = ev.target.value; if (!focusId) applyFocus(); });
+document.getElementById('keys').addEventListener('change', ev => svg.classList.toggle('hidekeys', !ev.target.checked));
+
+let lastW = 0;
+const ro = new ResizeObserver(() => { if (wrap.clientWidth !== lastW) { lastW = wrap.clientWidth; draw(); } });
+ro.observe(wrap);
+draw();
+}
+</script>
+</body>
+</html>
